@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Kinerja Excavator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --accent: #4a8c5d;
+      --accent-dark: #3a7049;
+      --accent-light: #e8f5ed;
+      --bg: #f0f6f4;
+      --panel: #ffffff;
+      --text: #2c3e3a;
+      --text-muted: #6b8c82;
+      --border: #d4dfdb;
+      --danger: #e05252;
+      --warning: #d97706;
+      --radius: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .app-header {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      padding: 0 32px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 16px rgba(74, 140, 93, .3);
+    }
+
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hdr-icon {
+      width: 34px;
+      height: 34px;
+      background: rgba(255, 255, 255, .18);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+
+    .hdr-title {
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .hdr-sub {
+      color: rgba(255, 255, 255, .7);
+      font-size: .7rem;
+      font-weight: 400;
+    }
+
+    .hdr-date {
+      color: rgba(255, 255, 255, .8);
+      font-size: .73rem;
+      font-weight: 500;
+    }
+
+    /* ── LAYOUT ── */
+    .layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--panel);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, .06);
+    }
+
+    .card-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .card-head-ico {
+      width: 28px;
+      height: 28px;
+      background: var(--accent-light);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .card-head-title {
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text);
+    }
+
+    /* ── STATS ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+    }
+
+    .stat-lbl {
+      font-size: .66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-val.sm {
+      font-size: 1.15rem;
+    }
+
+    /* ── TABLE ── */
+    .tw {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+    }
+
+    thead th {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f5f2;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: #f6fbf8;
+    }
+
+    tbody tr.r-libur td {
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: .69rem;
+      font-weight: 700;
+    }
+
+    .b-op {
+      background: var(--accent-light);
+      color: var(--accent-dark);
+    }
+
+    .b-off {
+      background: #fffbeb;
+      color: var(--warning);
+    }
+
+    .ag {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty td {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-muted);
+      font-size: .82rem;
+      font-style: italic;
+    }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .t-periode {
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: .82rem;
+      transition: all .18s;
+    }
+
+    .btn:active {
+      transform: scale(.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      box-shadow: 0 4px 14px rgba(74, 140, 93, .3);
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent-light);
+    }
+
+    .btn-cancel {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+
+    .btn-cancel:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-edit {
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      padding: 6px 12px;
+      font-size: .73rem;
+    }
+
+    .btn-edit:hover {
+      background: #cce8d6;
+    }
+
+    .btn-del {
+      background: #fef2f2;
+      color: var(--danger);
+      padding: 6px 12px;
+      font-size: .73rem;
+    }
+
+    .btn-del:hover {
+      background: #fee2e2;
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: var(--accent-dark);
+      box-shadow: 0 4px 14px rgba(74, 140, 93, .3);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #c94444;
+    }
+
+    /* ── OVERLAY / MODAL ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 30, 20, .55);
+      backdrop-filter: blur(4px);
+      z-index: 9000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 560px;
+      max-width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal.wide {
+      width: 820px;
+    }
+
+    .m-head {
+      padding: 15px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 10;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .m-title {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .m-body {
+      padding: 22px;
+      flex: 1;
+    }
+
+    .m-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      border-radius: 0 0 16px 16px;
+    }
+
+    /* ── FORM ELEMENTS ── */
+    .slabel {
+      font-size: .66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fg {
+      margin-bottom: 14px;
+    }
+
+    .fg:last-child {
+      margin-bottom: 0;
+    }
+
+    .fl {
+      display: block;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .fc {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: .84rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .fc:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74, 140, 93, .12);
+    }
+
+    .fc::placeholder {
+      color: #b8cdc6;
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dvd {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* ── RADIO PILLS ── */
+    .rpills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .rpill {
+      flex: 1;
+    }
+
+    .rpill input {
+      display: none;
+    }
+
+    .rpill label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #fff;
+      transition: all .18s;
+    }
+
+    .rpill input:checked+label {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent-dark);
+    }
+
+    .rpill.is-libur input:checked+label {
+      border-color: var(--warning);
+      background: #fffbeb;
+      color: var(--warning);
+    }
+
+    /* ── PENGATURAN PANEL ── */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    /* ── UPLOAD TTD ── */
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: #fafcfb;
+      position: relative;
+    }
+
+    .upload-area:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .upload-area input[type=file] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-area .up-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .upload-area .up-text {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sig-preview {
+      width: 100%;
+      max-height: 120px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .sig-preview.show {
+      display: block;
+    }
+
+    .sig-preview-wrap {
+      position: relative;
+    }
+
+    .sig-clear-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: .7rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    @media (max-width: 768px) {
+      .sig-preview {
+        max-height: 80px;
+      }
+
+      .upload-area {
+        padding: 15px;
+      }
+
+      .upload-area .up-icon {
+        font-size: 24px;
+      }
+    }
+
+    /* ── DOC PREVIEW ── */
+    #docPage {
+      padding: 36px 44px;
+      background: #fff;
+      color: #111;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    #docPage .dtitle {
+      text-align: center;
+      font-size: 14pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #111;
+      margin-bottom: 3px;
+    }
+
+    #docPage .dsub {
+      text-align: center;
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #111;
+      margin-bottom: 3px;
+    }
+
+    #docPage .dperiode {
+      text-align: center;
+      font-size: 9pt;
+      color: #555;
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+
+    #docPage .dline {
+      height: 2px;
+      background: #111;
+      margin-bottom: 16px;
+    }
+
+    #docPage table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin-bottom: 20px;
+    }
+
+    #docPage th {
+      background: #2c3e3a;
+      color: #fff;
+      border: 1px solid #2c3e3a;
+      padding: 7px 9px;
+      text-align: center;
+      font-size: 8.5pt;
+      font-weight: 700;
+    }
+
+    #docPage td {
+      border: 1px solid #bbb;
+      padding: 6px 9px;
+      text-align: center;
+      color: #111;
+    }
+
+    #docPage .td-left {
+      text-align: left;
+    }
+
+    #docPage .tr-total td {
+      background: #f0f0f0;
+      font-weight: 700;
+    }
+
+    #docPage .biaya-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    #docPage .cost-tbl th,
+    #docPage .cost-tbl td {
+      text-align: left;
+    }
+
+    #docPage .cost-tbl td:last-child {
+      text-align: right;
+    }
+
+    #docPage .tr-biaya-total td {
+      background: #f0f0f0;
+      font-weight: 700;
+    }
+
+    #docPage .sign-blk {
+      margin-top: 28px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    #docPage .sign-inner {
+      text-align: center;
+    }
+
+    #docPage .sign-city {
+      font-size: 9.5pt;
+      color: #111;
+      text-align: right;
+      margin-bottom: 4px;
+    }
+
+    #docPage .sig-img-wrap {
+      width: 200px;
+      height: 84px;
+      margin: 0 auto;
+    }
+
+    #docPage .sig-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+    }
+
+    #docPage .sig-empty {
+      height: 70px;
+    }
+
+    #docPage .sign-line {
+      border-top: 1.5px solid #111;
+      padding-top: 5px;
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #111;
+      min-width: 180px;
+      display: inline-block;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .3s;
+      z-index: 99999;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+
+    /* ── CONFIRM MODAL ── */
+    .confirm-body {
+      text-align: center;
+      padding: 10px 0 4px;
+    }
+
+    .confirm-body .confirm-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    .confirm-body p {
+      font-size: .88rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .confirm-body small {
+      color: var(--text-muted);
+      font-size: .76rem;
+    }
+
+    @media(max-width:768px) {
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .g2 {
+        grid-template-columns: 1fr;
+      }
+
+      .app-header {
+        padding: 0 16px;
+      }
+
+      .layout {
+        padding: 16px;
+      }
+
+      /* TABLE RESPONSIVE */
+      .tw {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -8px;
+        padding: 0 8px;
+      }
+
+      table {
+        font-size: .75rem;
+        min-width: 650px;
+      }
+
+      thead th {
+        padding: 8px 10px;
+        font-size: .65rem;
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 8px 10px;
+      }
+
+      /* HIDE LESS IMPORTANT COLUMNS ON MOBILE */
+      thead th:nth-child(3),
+      thead th:nth-child(4),
+      tbody td:nth-child(3),
+      tbody td:nth-child(4) {
+        display: none;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .t-periode {
+        text-align: center;
+      }
+
+      .toolbar .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="app-header">
+    <div class="hdr-left">
+      <div class="hdr-icon">🚜</div>
+      <div>
+        <div class="hdr-title">Laporan Kinerja Excavator</div>
+        <div class="hdr-sub">Sistem Pelaporan Harian</div>
+      </div>
+    </div>
+    <div class="hdr-date" id="hdrDate"></div>
+  </header>
+
+  <div class="layout">
+
+    <!-- PENGATURAN -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-head-ico">⚙️</div>
+          <span class="card-head-title">Pengaturan Laporan</span>
+        </div>
+        <button class="btn btn-outline" onclick="openSettingsModal()" style="padding:7px 14px;font-size:.78rem;">✏️ Edit
+          Pengaturan</button>
+      </div>
+      <div style="padding:16px 20px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:.82rem;">
+          <div>
+            <div
+              style="color:var(--text-muted);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">
+              Operator</div>
+            <div id="dispOperator" style="font-weight:600;">Kadi Irwan</div>
+          </div>
+          <div>
+            <div
+              style="color:var(--text-muted);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">
+              Tarif / Jam</div>
+            <div id="dispTarif" style="font-weight:600;color:var(--accent);">Rp 135.000</div>
+          </div>
+          <div>
+            <div
+              style="color:var(--text-muted);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">
+              Kota</div>
+            <div id="dispKota" style="font-weight:600;">Cirebon</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-lbl">Total Jam Kerja</div>
+        <div class="stat-val" id="sJam">0 Jam</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Hari Operasi</div>
+        <div class="stat-val" id="sHari">0 Hari</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Total Biaya</div>
+        <div class="stat-val sm" id="sBiaya">Rp 0</div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-head-ico">📋</div>
+          <span class="card-head-title">Data Laporan Harian</span>
+        </div>
+        <button class="btn btn-primary" onclick="openAddModal()">+ Tambah Data</button>
+      </div>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:42px;text-align:center;">No.</th>
+              <th>Tanggal</th>
+              <th style="text-align:center;">Pagi</th>
+              <th style="text-align:center;">Siang</th>
+              <th style="text-align:center;">Total</th>
+              <th>Keterangan</th>
+              <th style="text-align:center;">Status</th>
+              <th style="width:136px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tBody">
+            <tr class="empty">
+              <td colspan="8">Belum ada data. Klik tombol Tambah Data.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="t-periode" id="tPeriode">Periode: —</div>
+      <button class="btn btn-success" onclick="openPreview()">Preview &amp; Download PDF</button>
+    </div>
+
+  </div>
+
+  <!-- ════ MODAL: TAMBAH / EDIT ════ -->
+  <div class="overlay" id="crudOverlay">
+    <div class="modal">
+      <div class="m-head">
+        <div class="m-title" id="crudModalTitle">Tambah Data Harian</div>
+        <button class="btn btn-outline" style="padding:7px 14px;font-size:.78rem;" onclick="closeCrudModal()">✕</button>
+      </div>
+      <div class="m-body">
+        <input type="hidden" id="editIdx" value="-1">
+
+        <div class="fg">
+          <label class="fl">Tanggal</label>
+          <input class="fc" type="date" id="inpDate">
+        </div>
+
+        <div class="fg">
+          <label class="fl">Status Hari</label>
+          <div class="rpills">
+            <div class="rpill">
+              <input type="radio" name="ds" id="r_kerja" value="kerja" checked>
+              <label for="r_kerja">✅ Hari Kerja</label>
+            </div>
+            <div class="rpill is-libur">
+              <input type="radio" name="ds" id="r_libur" value="libur">
+              <label for="r_libur">🏖 Hari Libur</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="jamSec">
+          <div class="g2">
+            <div class="fg">
+              <label class="fl">Jam Pagi (08.00–12.00)</label>
+              <input class="fc" type="number" id="inpPagi" value="4" min="0" max="4">
+            </div>
+            <div class="fg">
+              <label class="fl">Jam Siang (13.00–16.00)</label>
+              <input class="fc" type="number" id="inpSiang" value="3" min="0" max="3">
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl">Keterangan</label>
+            <input class="fc" type="text" id="inpKet" placeholder="Contoh: Excavator Beroperasi">
+          </div>
+        </div>
+      </div>
+      <div class="m-foot">
+        <button class="btn btn-cancel" onclick="closeCrudModal()">Batal</button>
+        <button class="btn btn-primary" id="btnSave" onclick="saveEntry()">+ Simpan Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ MODAL: KONFIRMASI HAPUS ════ -->
+  <div class="overlay" id="confirmOverlay">
+    <div class="modal" style="width:400px;">
+      <div class="m-head">
+        <div class="m-title">Konfirmasi Hapus</div>
+        <button class="btn btn-outline" style="padding:7px 14px;font-size:.78rem;" onclick="closeConfirm()">✕</button>
+      </div>
+      <div class="m-body">
+        <div class="confirm-body">
+          <div class="confirm-icon">🗑️</div>
+          <p><strong>Hapus data ini?</strong></p>
+          <small id="confirmDesc">Data tanggal XX akan dihapus permanen.</small>
+        </div>
+      </div>
+      <div class="m-foot">
+        <button class="btn btn-cancel" onclick="closeConfirm()">Batal</button>
+        <button class="btn btn-danger" onclick="doDelete()">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ MODAL: PENGATURAN ════ -->
+  <div class="overlay" id="settingsOverlay">
+    <div class="modal">
+      <div class="m-head">
+        <div class="m-title">⚙️ Pengaturan Laporan</div>
+        <button class="btn btn-outline" style="padding:7px 14px;font-size:.78rem;"
+          onclick="closeSettingsModal()">✕</button>
+      </div>
+      <div class="m-body">
+        <div class="slabel">Identitas Laporan</div>
+        <div class="fg">
+          <label class="fl">Nama Operator / Penanggung Jawab</label>
+          <input class="fc" type="text" id="s_operatorName" placeholder="Contoh: Kadi Irwan">
+        </div>
+        <div class="fg">
+          <label class="fl">Tarif Per Jam (Rp)</label>
+          <input class="fc" type="number" id="s_tarifJam" value="135000" min="0">
+        </div>
+        <div class="fg">
+          <label class="fl">Kota / Tempat</label>
+          <input class="fc" type="text" id="s_kotaTtd" placeholder="Contoh: Cirebon">
+        </div>
+
+        <div class="dvd"></div>
+        <div class="slabel">Tanda Tangan</div>
+        <div class="fg">
+          <label class="fl">Upload Foto Tanda Tangan</label>
+          <div class="upload-area" id="uploadArea">
+            <input type="file" id="sigFileInput" accept="image/*" onchange="handleSigUpload(event)">
+            <div class="up-icon">📷</div>
+            <div class="up-text">Klik untuk pilih foto TTD<br><span
+                style="font-size:.7rem;font-weight:400;color:#aac4bc;">PNG, JPG, JPEG — Transparan lebih bagus</span>
+            </div>
+          </div>
+          <div class="sig-preview-wrap" style="margin-top:10px;">
+            <img id="sigPreviewImg" class="sig-preview" src="" alt="Preview TTD">
+            <button class="sig-clear-btn" id="sigClearBtn" onclick="clearSig()" style="display:none;">✕ Hapus</button>
+          </div>
+        </div>
+      </div>
+      <div class="m-foot">
+        <button class="btn btn-cancel" onclick="closeSettingsModal()">Batal</button>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ MODAL: PREVIEW PDF ════ -->
+  <div class="overlay" id="previewOverlay">
+    <div class="modal wide">
+      <div class="m-head">
+        <div class="m-title">👁 Preview Laporan</div>
+        <button class="btn btn-outline" style="padding:7px 14px;font-size:.78rem;" onclick="closePreview()">✕
+          Tutup</button>
+      </div>
+      <div id="docPage"></div>
+      <div class="m-foot">
+        <button class="btn btn-outline" onclick="closePreview()">Tutup</button>
+        <button class="btn btn-success" onclick="downloadPDF()">⬇ Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ── STATE ──
+    let entries = [];
+    let settings = { operator: 'Kadi Irwan', tarif: 135000, kota: 'Cirebon' };
+    let sigDataURL = null;
+    let deleteTargetIdx = -1;
+
+    // ── INIT ──
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('inpDate').value = todayStr;
+    document.getElementById('hdrDate').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    document.querySelectorAll('input[name=ds]').forEach(r => {
+      r.addEventListener('change', () => {
+        document.getElementById('jamSec').style.display = r.value === 'libur' ? 'none' : 'block';
+      });
+    });
+
+    // Sample data
+    entries = [
+      { date: '2026-02-14', status: 'kerja', pagi: 4, siang: 3, total: 7, ket: 'Excavator Beroperasi' },
+      { date: '2026-02-15', status: 'libur', pagi: 0, siang: 0, total: 0, ket: 'Hari Libur' },
+      { date: '2026-02-16', status: 'kerja', pagi: 4, siang: 3, total: 7, ket: 'Excavator Beroperasi' },
+      { date: '2026-02-17', status: 'kerja', pagi: 4, siang: 3, total: 7, ket: 'Excavator Beroperasi' },
+      { date: '2026-02-18', status: 'kerja', pagi: 4, siang: 3, total: 7, ket: 'Excavator Beroperasi' },
+    ];
+    updateDispSettings();
+    renderTable();
+
+    // ── CRUD MODAL ──
+    function openAddModal() {
+      document.getElementById('crudModalTitle').textContent = 'Tambah Data Harian';
+      document.getElementById('btnSave').textContent = '+ Simpan Data';
+      document.getElementById('editIdx').value = -1;
+      document.getElementById('inpDate').value = todayStr;
+      document.querySelector('input[name=ds][value="kerja"]').checked = true;
+      document.getElementById('jamSec').style.display = 'block';
+      document.getElementById('inpPagi').value = 4;
+      document.getElementById('inpSiang').value = 3;
+      document.getElementById('inpKet').value = '';
+      document.getElementById('crudOverlay').classList.add('open');
+    }
+
+    function openEditModal(idx) {
+      const e = entries[idx];
+      document.getElementById('crudModalTitle').textContent = '✏️ Edit Data Harian';
+      document.getElementById('btnSave').textContent = '💾 Simpan Perubahan';
+      document.getElementById('editIdx').value = idx;
+      document.getElementById('inpDate').value = e.date;
+      document.querySelector(`input[name=ds][value="${e.status}"]`).checked = true;
+      document.getElementById('jamSec').style.display = e.status === 'libur' ? 'none' : 'block';
+      document.getElementById('inpPagi').value = e.pagi;
+      document.getElementById('inpSiang').value = e.siang;
+      document.getElementById('inpKet').value = (e.ket === 'Hari Libur') ? '' : e.ket;
+      document.getElementById('crudOverlay').classList.add('open');
+    }
+
+    function closeCrudModal() { document.getElementById('crudOverlay').classList.remove('open'); }
+
+    function saveEntry() {
+      const date = document.getElementById('inpDate').value;
+      if (!date) { showToast('Tanggal wajib diisi!', 'err'); return; }
+      const status = document.querySelector('input[name=ds]:checked').value;
+      const pagi = status === 'libur' ? 0 : (parseInt(document.getElementById('inpPagi').value) || 0);
+      const siang = status === 'libur' ? 0 : (parseInt(document.getElementById('inpSiang').value) || 0);
+      const ket = status === 'libur' ? 'Hari Libur' : (document.getElementById('inpKet').value.trim() || 'Excavator Beroperasi');
+      const ei = parseInt(document.getElementById('editIdx').value);
+      const entry = { date, status, pagi, siang, total: pagi + siang, ket };
+      const dup = entries.findIndex((e, i) => e.date === date && i !== ei);
+      if (dup >= 0) { showToast('Tanggal sudah ada!', 'err'); return; }
+      if (ei >= 0) { entries[ei] = entry; } else { entries.push(entry); }
+      entries.sort((a, b) => a.date.localeCompare(b.date));
+      renderTable();
+      closeCrudModal();
+      showToast(ei >= 0 ? 'Data berhasil diperbarui ✓' : 'Data berhasil ditambahkan ✓');
+    }
+
+    // ── CONFIRM DELETE ──
+    function openConfirmDelete(idx) {
+      deleteTargetIdx = idx;
+      const e = entries[idx];
+      document.getElementById('confirmDesc').textContent = `Data tanggal ${fmtDate(e.date)} akan dihapus permanen.`;
+      document.getElementById('confirmOverlay').classList.add('open');
+    }
+    function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('open'); deleteTargetIdx = -1; }
+    function doDelete() {
+      if (deleteTargetIdx < 0) return;
+      entries.splice(deleteTargetIdx, 1);
+      renderTable();
+      closeConfirm();
+      showToast('Data berhasil dihapus.');
+    }
+
+    // ── SETTINGS MODAL ──
+    function openSettingsModal() {
+      document.getElementById('s_operatorName').value = settings.operator;
+      document.getElementById('s_tarifJam').value = settings.tarif;
+      document.getElementById('s_kotaTtd').value = settings.kota;
+      if (sigDataURL) {
+        const img = document.getElementById('sigPreviewImg');
+        img.src = sigDataURL;
+        img.classList.add('show');
+        document.getElementById('sigClearBtn').style.display = 'block';
+        document.getElementById('uploadArea').style.display = 'none';
+      }
+      document.getElementById('settingsOverlay').classList.add('open');
+    }
+    function closeSettingsModal() { document.getElementById('settingsOverlay').classList.remove('open'); }
+    function saveSettings() {
+      settings.operator = document.getElementById('s_operatorName').value.trim() || 'Operator';
+      settings.tarif = parseInt(document.getElementById('s_tarifJam').value) || 0;
+      settings.kota = document.getElementById('s_kotaTtd').value.trim() || '—';
+      updateDispSettings();
+      updateSummary();
+      closeSettingsModal();
+      showToast('Pengaturan disimpan ✓');
+    }
+    function updateDispSettings() {
+      document.getElementById('dispOperator').textContent = settings.operator;
+      document.getElementById('dispTarif').textContent = fmtRp(settings.tarif);
+      document.getElementById('dispKota').textContent = settings.kota;
+    }
+
+    // ── SIGNATURE UPLOAD ──
+    function resizeImage(dataURL, maxWidth = 300, maxHeight = 200) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          let { width, height } = img;
+          const aspectRatio = width / height;
+          if (width > height) {
+            if (width > maxWidth) {
+              width = maxWidth;
+              height = width / aspectRatio;
+            }
+          } else {
+            if (height > maxHeight) {
+              height = maxHeight;
+              width = height * aspectRatio;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL());
+        };
+        img.src = dataURL;
+      });
+    }
+    function handleSigUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (ev) {
+        const originalDataURL = ev.target.result;
+        sigDataURL = await resizeImage(originalDataURL, 300, 200);
+        const img = document.getElementById('sigPreviewImg');
+        img.src = sigDataURL;
+        img.classList.add('show');
+        document.getElementById('sigClearBtn').style.display = 'block';
+        document.getElementById('uploadArea').style.display = 'none';
+        showToast('Foto TTD berhasil diunggah ✓');
+      };
+      reader.readAsDataURL(file);
+    }
+    function clearSig() {
+      sigDataURL = null;
+      const img = document.getElementById('sigPreviewImg');
+      img.src = ''; img.classList.remove('show');
+      document.getElementById('sigClearBtn').style.display = 'none';
+      document.getElementById('uploadArea').style.display = 'block';
+      document.getElementById('sigFileInput').value = '';
+      showToast('Foto TTD dihapus.');
+    }
+
+    // ── RENDER ──
+    function renderTable() {
+      const tbody = document.getElementById('tBody');
+      if (!entries.length) {
+        tbody.innerHTML = '<tr class="empty"><td colspan="8">Belum ada data. Klik tombol Tambah Data.</td></tr>';
+        updateSummary(); return;
+      }
+      tbody.innerHTML = entries.map((e, i) => `
+      <tr class="${e.status === 'libur' ? 'r-libur' : ''}">
+        <td style="text-align:center;font-weight:600;color:var(--text-muted);">${i + 1}</td>
+        <td style="font-weight:500;">${fmtDate(e.date)}</td>
+        <td style="text-align:center;">${e.status === 'libur' ? '—' : e.pagi + ' Jam'}</td>
+        <td style="text-align:center;">${e.status === 'libur' ? '—' : e.siang + ' Jam'}</td>
+        <td style="text-align:center;font-weight:700;">${e.status === 'libur' ? '—' : e.total + ' Jam'}</td>
+        <td>${e.ket}</td>
+        <td style="text-align:center;"><span class="badge ${e.status === 'libur' ? 'b-off' : 'b-op'}">${e.status === 'libur' ? '🏖 Libur' : '✅ Operasi'}</span></td>
+        <td>
+          <div class="ag">
+            <button class="btn btn-edit" onclick="openEditModal(${i})">✏️ Edit</button>
+            <button class="btn btn-del" onclick="openConfirmDelete(${i})">🗑 Hapus</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const totalJam = entries.reduce((s, e) => s + e.total, 0);
+      const hariOp = entries.filter(e => e.status === 'kerja').length;
+      document.getElementById('sJam').textContent = totalJam + ' Jam';
+      document.getElementById('sHari').textContent = hariOp + ' Hari';
+      document.getElementById('sBiaya').textContent = fmtRp(totalJam * settings.tarif);
+      if (entries.length) {
+        document.getElementById('tPeriode').textContent = `Periode: ${fmtDate(entries[0].date)} – ${fmtDate(entries[entries.length - 1].date)}`;
+      } else {
+        document.getElementById('tPeriode').textContent = 'Periode: —';
+      }
+    }
+
+    // ── PREVIEW PDF ──
+    function openPreview() {
+      if (!entries.length) { showToast('Tambahkan data terlebih dahulu!', 'err'); return; }
+      document.getElementById('docPage').innerHTML = buildDoc();
+      document.getElementById('previewOverlay').classList.add('open');
+    }
+    function closePreview() { document.getElementById('previewOverlay').classList.remove('open'); }
+    document.getElementById('previewOverlay').addEventListener('click', function (e) { if (e.target === this) closePreview(); });
+
+    function buildDoc() {
+      const totalJam = entries.reduce((s, e) => s + e.total, 0);
+      const totalPagi = entries.reduce((s, e) => s + e.pagi, 0);
+      const totalSiang = entries.reduce((s, e) => s + e.siang, 0);
+      const totalBiaya = totalJam * settings.tarif;
+      const signDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const first = fmtDate(entries[0].date);
+      const last = fmtDate(entries[entries.length - 1].date);
+
+      const rows = entries.map((e, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td class="td-left">${fmtDate(e.date)}</td>
+        <td>${e.status === 'libur' ? '-' : e.pagi + ' Jam'}</td>
+        <td>${e.status === 'libur' ? '-' : e.siang + ' Jam'}</td>
+        <td>${e.status === 'libur' ? 'LIBUR' : e.total + ' Jam'}</td>
+        <td class="td-left">${e.ket}</td>
+      </tr>
+    `).join('');
+
+      const sigBlock = sigDataURL
+        ? `<div class="sig-img-wrap"><img src="${sigDataURL}" alt="ttd"></div>`
+        : `<div class="sig-empty"></div>`;
+
+      return `
+      <div class="dtitle">Laporan Kerja</div>
+      <div class="dsub">Kinerja Excavator</div>
+      <div class="dperiode">Periode: ${first} - ${last}</div>
+      <div class="dline"></div>
+      <table>
+        <thead>
+          <tr><th>No.</th><th>Tanggal</th><th>Pagi (08.00-12.00)</th><th>Siang (13.00-16.00)</th><th>Total Jam</th><th>Keterangan</th></tr>
+        </thead>
+        <tbody>
+          ${rows}
+          <tr class="tr-total"><td colspan="2">TOTAL</td><td>${totalPagi} Jam</td><td>${totalSiang} Jam</td><td>${totalJam} Jam</td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="biaya-title">Perhitungan Biaya</div>
+      <table class="cost-tbl">
+        <thead><tr><th>Keterangan</th><th>Jumlah</th></tr></thead>
+        <tbody>
+          <tr><td>Total Jam Kerja</td><td>${totalJam} Jam</td></tr>
+          <tr><td>Tarif Per Jam</td><td>${fmtRp(settings.tarif)}</td></tr>
+          <tr class="tr-biaya-total"><td><strong>TOTAL BIAYA</strong></td><td><strong>${fmtRp(totalBiaya)}</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="sign-blk">
+        <div class="sign-inner">
+          <div class="sign-city">${settings.kota}, ${signDate}</div>
+          ${sigBlock}
+          <div class="sign-line">${settings.operator}</div>
+        </div>
+      </div>
+    `;
+    }
+
+    // ── PDF DOWNLOAD ──
+    async function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const totalJam = entries.reduce((s, e) => s + e.total, 0);
+      const totalPagi = entries.reduce((s, e) => s + e.pagi, 0);
+      const totalSiang = entries.reduce((s, e) => s + e.siang, 0);
+      const totalBiaya = totalJam * settings.tarif;
+      const signDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const first = fmtDate(entries[0].date);
+      const last = fmtDate(entries[entries.length - 1].date);
+      const PW = doc.internal.pageSize.getWidth();
+      let y = 18;
+
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(20, 20, 20);
+      doc.text('LAPORAN KERJA', PW / 2, y, { align: 'center' }); y += 7;
+      doc.setFontSize(12);
+      doc.text('KINERJA EXCAVATOR', PW / 2, y, { align: 'center' }); y += 6;
+      doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(90, 90, 90);
+      doc.text(`Periode: ${first} - ${last}`, PW / 2, y, { align: 'center' }); y += 5;
+      doc.setDrawColor(30, 30, 30); doc.setLineWidth(0.6);
+      doc.line(18, y, PW - 18, y); y += 8;
+      doc.setTextColor(0);
+
+      const trows = entries.map((e, i) => [
+        i + 1, fmtDate(e.date),
+        e.status === 'libur' ? '-' : e.pagi + ' Jam',
+        e.status === 'libur' ? '-' : e.siang + ' Jam',
+        e.status === 'libur' ? 'LIBUR' : e.total + ' Jam',
+        e.ket
+      ]);
+      trows.push([
+        { content: 'TOTAL', colSpan: 2, styles: { halign: 'center', fontStyle: 'bold', fillColor: [240, 240, 240], textColor: [0, 0, 0] } },
+        totalPagi + ' Jam', totalSiang + ' Jam', totalJam + ' Jam', ''
+      ]);
+
+      doc.autoTable({
+        startY: y,
+        head: [['No.', 'Tanggal', 'Pagi (08.00-12.00)', 'Siang (13.00-16.00)', 'Total Jam Kerja', 'Keterangan']],
+        body: trows, theme: 'grid',
+        headStyles: { fillColor: [44, 62, 58], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9, halign: 'center' },
+        bodyStyles: { fontSize: 9, textColor: [30, 30, 30] },
+        columnStyles: { 0: { halign: 'center', cellWidth: 12 }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center', fontStyle: 'bold' } },
+        margin: { left: 18, right: 18 },
+        didParseCell: data => {
+          if (data.section === 'body') {
+            if (data.row.raw[4] === 'LIBUR') { data.cell.styles.textColor = [150, 100, 0]; data.cell.styles.fontStyle = 'italic'; }
+            if (data.row.index === entries.length) { data.cell.styles.fillColor = [240, 240, 240]; data.cell.styles.fontStyle = 'bold'; }
+          }
+        }
+      });
+      y = doc.lastAutoTable.finalY + 10;
+
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(20, 20, 20);
+      doc.text('PERHITUNGAN BIAYA', 18, y); y += 3;
+      doc.setLineWidth(0.4); doc.line(18, y, PW - 18, y); y += 6;
+
+      doc.autoTable({
+        startY: y,
+        head: [['Keterangan', 'Jumlah']],
+        body: [
+          ['Total Jam Kerja', totalJam + ' Jam'],
+          ['Tarif Per Jam', fmtRp(settings.tarif)],
+          [{ content: 'TOTAL BIAYA', styles: { fontStyle: 'bold' } }, { content: fmtRp(totalBiaya), styles: { fontStyle: 'bold' } }]
+        ],
+        theme: 'grid',
+        headStyles: { fillColor: [44, 62, 58], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
+        bodyStyles: { fontSize: 9.5, textColor: [30, 30, 30] },
+        columnStyles: { 1: { halign: 'right' } },
+        margin: { left: 18, right: 18 },
+        didParseCell: data => { if (data.section === 'body' && data.row.index === 2) data.cell.styles.fillColor = [240, 240, 240]; }
+      });
+      y = doc.lastAutoTable.finalY + 14;
+
+      const sigR = PW - 18;
+      const sigL = PW - 18 - 65;
+      const sigMid = (sigL + sigR) / 2;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(20, 20, 20);
+      doc.text(`${settings.kota}, ${signDate}`, sigR, y, { align: 'right' }); y += 6;
+
+      if (sigDataURL) {
+        if (y + 32 > doc.internal.pageSize.getHeight() - 20) { doc.addPage(); y = 20; }
+        doc.addImage(sigDataURL, 'PNG', sigL, y, 62, 32, '', 'FAST');
+        y += 34;
+      } else {
+        y += 30;
+      }
+
+      doc.setLineWidth(0.4); doc.line(sigL, y, sigR, y); y += 5;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+      doc.text(settings.operator, sigMid, y, { align: 'center' });
+
+      const d1 = entries[0].date.replace(/-/g, '');
+      const d2 = entries[entries.length - 1].date.replace(/-/g, '');
+      doc.save(`Laporan_Excavator_${d1}-${d2}.pdf`);
+      showToast('PDF berhasil diunduh ✓');
+    }
+
+    // ── HELPERS ──
+    function fmtDate(str) { return new Date(str + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    function fmtRp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+    function showToast(msg, type = 'ok') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = type === 'err' ? '#e05252' : '#4a8c5d';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // Close modal on overlay click
+    ['crudOverlay', 'settingsOverlay', 'confirmOverlay'].forEach(id => {
+      document.getElementById(id).addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+
+</html>
